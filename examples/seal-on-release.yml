@@ -1,0 +1,32 @@
+# Example: seal a release artefact with APEX PSI Attest and show the receipt.
+# Copy into .github/workflows/seal-on-release.yml in your repository.
+name: seal-on-release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Replace this with your real build: the action seals whatever file
+      # exists when it runs (a tarball, an SBOM, a checksum file...).
+      - name: Build (example placeholder)
+        run: |
+          mkdir -p dist
+          echo "example artefact" > dist/app.tar.gz
+
+      - name: Seal the artefact
+        id: seal
+        uses: kawal393/apex-psi-attest-action@v1
+        with:
+          path: dist/app.tar.gz
+          # api-key: ${{ secrets.APEX_NOTARY_KEY }}   # optional, for higher volume
+
+      - name: Show the receipt
+        run: |
+          echo "Receipt: ${{ steps.seal.outputs.receipt-id }}"
+          echo "Verify:  ${{ steps.seal.outputs.verify-url }}"
